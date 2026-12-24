@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Midgard · Island Studio</title>
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<header>
+  <div class="brand"><svg width="35" height="32" viewBox="0 0 36 32" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><path d="M2 24 14 4l6 10 4-6 10 16H9l5-8 2 3m1 5 5-8 5 8M6 28h25"/></svg><div>MIDGARD<small>ISLAND STUDIO</small></div></div>
+  <input id="name" maxlength="80" aria-label="Project name" value="Kestrel Cay">
+  <div class="row undo"><button id="undo" aria-label="Undo" title="Undo · Ctrl Z">↶</button><button id="redo" aria-label="Redo" title="Redo · Ctrl Y">↷</button></div>
+  <div class="spacer"></div>
+  <button id="help" title="Controls &amp; about">Help</button>
+  <button id="newMap">New</button>
+  <button id="open">Open</button><input type="file" id="openFile" accept=".json" hidden>
+  <button id="save">Save project</button>
+  <button id="export" class="primary">Export ↗</button>
+</header>
+<main>
+<aside class="tools">
+  <nav id="tabs"><button data-panel="sculpt" class="active">Terrain</button><button data-panel="place">Objects</button><button data-panel="shots">Shots</button></nav>
+  <section id="sculpt">
+    <h2>Sculpt</h2>
+    <div class="toolgrid" id="brushes">
+      <button data-tool="raise"><i>↥</i>Raise</button><button data-tool="lower"><i>↧</i>Lower</button>
+      <button data-tool="smooth"><i>∿</i>Smooth</button><button data-tool="flatten"><i>⟷</i>Flatten</button>
+    </div>
+    <div class="range"><label for="radius">Radius</label><output id="rv"></output></div>
+    <input id="radius" type="range" min="18" max="450" value="145">
+    <div class="range"><label for="power">Strength</label><output id="sv"></output></div>
+    <input id="power" type="range" min="1" max="35" value="10">
+    <p id="tip"></p>
+    <hr><h2>Elevation</h2>
+    <div class="scale"></div>
+    <div class="row legend"><span>−90 m</span><span>Sea</span><span>310 m</span></div>
+    <div id="landStats"></div>
+  </section>
+  <section id="place" hidden>
+    <h2>Layout</h2>
+    <div class="toolgrid">
+      <button data-tool="select">Select / move</button><button data-tool="building">Building</button>
+      <button data-tool="road">Road</button><button data-tool="tree">Tree</button>
+      <button data-tool="grove">Grove</button><button data-tool="erase">Erase</button>
+    </div>
+    <h2>Site markers</h2>
+    <div class="toolgrid">
+      <button data-tool="marina">Marina</button><button data-tool="airstrip">Airstrip</button>
+      <button data-tool="lighthouse">Lighthouse</button><button data-tool="outpost">Outpost</button>
+    </div>
+    <h2>Local meshes</h2>
+    <button id="import" class="wide">+ Import OBJ</button><input type="file" id="meshFile" accept=".obj" hidden>
+    <div id="assets"></div>
+    <label class="toggle"><input type="checkbox" id="snap"> Snap to 25 m grid</label>
+    <p id="placeTip"></p>
+  </section>
+  <section id="shots" hidden>
+    <h2>Camera sequence</h2>
+    <div class="row"><button id="play" class="primary">▶ Play</button><button id="stop">Stop</button></div>
+    <div class="range"><output id="clock">0.0 s</output><output id="total"></output></div>
+    <input type="range" min="0" value="0" step="0.01" id="scrub" aria-label="Timeline">
+    <button class="wide" id="record">Record WebM</button>
+    <button id="capture" class="wide">+ Capture current view</button><div id="keys"></div>
+    <div id="keyEdit" hidden>
+      <label>Shot name<input type="text" id="shotName" maxlength="60"></label>
+      <label>Caption<input type="text" id="caption" maxlength="160"></label>
+      <div class="row"><label>Seconds<input type="number" id="seconds" min="0.25" max="60" step="0.25"></label>
+      <label>Transition<select id="ease"><option value="smooth">Smooth</option><option value="linear">Linear</option><option value="hold">Cut</option></select></label></div>
+      <button class="wide" id="updateView">Use current view</button>
+      <div class="row"><button id="earlier" title="Move earlier">↑</button><button id="later" title="Move later">↓</button><button id="removeKey">Remove</button></div>
+    </div>
+    <p>The final camera holds for its duration. Escape restores the previous view.</p>
+  </section>
+  <div class="bottom"><button id="recover" class="wide">Recover autosave</button><small id="autosave">Local session</small></div>
+</aside>
+<div id="stage">
+  <canvas id="world"></canvas><canvas id="overlay" tabindex="0" aria-label="Interactive island map"></canvas>
+  <div class="viewbar row">
+    <button id="plan">Map</button><button id="persp" class="active">3D</button><span></span>
+    <button id="contours">Contours</button><button id="grid">Grid</button><button id="home" title="Frame map · H">Recenter</button>
+  </div>
+  <div id="compass" title="North"><div>N</div><svg width="26" height="30" viewBox="0 0 26 30"><path d="M13 1 3 28 13 21Z" fill="#f1c277"/><path d="M13 1 23 28 13 21Z" fill="#f6f5e8"/></svg></div>
+  <div id="fatal" hidden></div><div id="sub" hidden></div>
+  <button id="tour">▶ Preview flyover</button>
+  <div id="bar">250 m</div>
+  <div id="status" role="status" hidden></div>
+</div>
+<aside class="right">
+  <section>
+    <h2 class="sceneHead">Scene <output id="count"></output></h2>
+    <input type="search" placeholder="Filter objects" aria-label="Filter objects" id="filter">
+    <div class="row layers"><label><input id="pins" type="checkbox" checked>Sites</label><label><input id="solids" type="checkbox" checked>Models</label><label><input id="trees" type="checkbox" checked>Trees</label></div>
+    <div id="objects"></div>
+  </section>
+  <section class="inspector">
+    <h2>Inspector</h2>
+    <p id="nothing">Select an object in the scene list to edit its position and size.</p>
+    <div id="properties" hidden>
+      <strong id="selection"></strong>
+      <div id="fields"></div>
+      <button id="level" class="wide">Level footprint</button>
+      <div class="row"><button id="duplicate">Duplicate</button><button id="delete">Delete</button></div>
+      <button id="focus" class="wide">Frame selection</button>
+    </div>
+  </section>
+  <div class="bottom"><button id="validate" class="wide">Check map</button><small>4 × 4 km · 257 × 257 samples</small></div>
+</aside>
+</main>
+<footer><span id="coords">X — &nbsp; Y — &nbsp; Z —</span><span id="gesture">Right drag to orbit · Shift-drag to pan · Scroll to zoom</span><span>v0.4.0-rc.1</span></footer>
+<dialog id="modal"><form method="dialog"><button class="close" aria-label="Close">×</button></form><h1 id="heading"></h1><div id="body"></div></dialog>
+<script src="src/terrain.js"></script><script src="src/geometry.js"></script><script src="src/timeline.js"></script>
+<script src="src/project.js"></script><script src="src/view.js"></script><script src="src/app.js"></script>
+</body></html>

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+*.midgard.json
+*.webm
+*.obj
+*.blend*
+*.log
+.DS_Store
+Thumbs.db
+__pycache__/
+.env*
+*.zip
+*.bundle
