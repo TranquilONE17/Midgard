@@ -1,6 +1,8 @@
 # Midgard Island Studio
 
-**Christmas preview · 0.4.0-rc.1**
+**Christmas Early Access Preview · v0.4.0-rc.1**
+
+**[Download the standalone editor](https://github.com/TranquilONE17/Midgard/releases/download/v0.4.0-rc.1/Midgard-Island-Studio-0.4.0-rc.1.html)** · [Watch the Kestrel Cay flyover](https://github.com/TranquilONE17/Midgard/releases/tag/v0.4.0-rc.1) · [Download the source ZIP](https://github.com/TranquilONE17/Midgard/releases/download/v0.4.0-rc.1/Midgard-0.4.0-rc.1-source.zip)
 
 Build an island, place a settlement and fly a camera over it. Midgard runs in a desktop browser. The starter island is Kestrel Cay, an original 4 × 4 km landscape with a sheltered bay, offshore islands and a mountain ridge.
 
