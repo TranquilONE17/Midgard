@@ -447,65 +447,17 @@ function record(){
   stop();
   const total=C.duration(p.keys);
   if(!total)throw Error('Capture a camera view in Shots first.');
-  if(total>120)throw Error('WebM recording is limited to two minutes.');
-  const scene=document.createElement('canvas'),film=document.createElement('canvas');
-  const mimeType=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(
-    m=>globalThis.MediaRecorder?.isTypeSupported(m));
-  if(!mimeType||!film.captureStream)throw Error('WebM recording requires MediaRecorder and canvas capture. Try desktop Chrome.');
-  scene.width=film.width=1280;scene.height=film.height=720;
-  const out=film.getContext('2d'),r=V.setup(scene);
-  r.terrain(p.heights);r.scene(p,new Set(),()=>true);
-  const stream=film.captureStream(24);
-  const chunks=[],rec=new MediaRecorder(stream,{mimeType,videoBitsPerSecond:5500000});
-  let finished=false,timer=0,start=0;
-  dialog('Recording flyover',['Keep this window visible. Close to cancel.']);
-  const m=$('modal'),counter=document.createElement('p');
-  film.style.width='100%';$('body').append(film,counter);
-  function cleanup(){
-    cancelAnimationFrame(timer);
-    stream.getTracks().forEach(t=>t.stop());
-    scene.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();
-    m.removeEventListener('close',cancel);
-    document.removeEventListener('visibilitychange',hidden);
-  }
-  function cancel(){
-    if(finished)return;
-    cancelAnimationFrame(timer);
-    if(rec.state!=='inactive')rec.stop();
-  }
-  function hidden(){if(document.hidden&&m.open)m.close()}
-  m.addEventListener('close',cancel);
-  document.addEventListener('visibilitychange',hidden);
-  rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
-  rec.onerror=()=>{finished=false;m.close();note('Video recording failed. Your project is unchanged.')};
-  rec.onstop=()=>{
-    cleanup();
-    if(finished&&chunks.length){
-      download('-flyover.webm',new Blob(chunks,{type:'video/webm'}),'video/webm');
-      note('Flyover download requested');
-    }else note('Recording canceled');
-    if(m.open&&film.isConnected)m.close();
-  };
-  function paintFrame(t){
-    const shot=C.sample(p.keys,t);
-    r.draw(shot,1380,776.25,{grid:false,contours:false});
-    out.drawImage(scene,0,0);
-    if(shot.caption){
-      out.save();out.font='36px Georgia,serif';out.textAlign='center';
-      out.shadowColor='black';out.shadowBlur=9;out.shadowOffsetY=2;out.fillStyle='#fff';
-      out.fillText(shot.caption,640,654,1150);out.restore();
-    }
-    counter.textContent=t.toFixed(1)+' / '+total.toFixed(1)+' seconds';
-  }
-  function step(){
-    if(rec.state!=='recording')return;
-    const t=Math.min(total,(performance.now()-start)/1000);
-    paintFrame(t);
-    if(t>=total){finished=true;rec.stop()}else timer=requestAnimationFrame(step);
-  }
-  try{
-    paintFrame(0);rec.start(1000);start=performance.now();step();
-  }catch(e){cleanup();m.close();throw e}
+  let map;
+  MidFilm.record({
+    title:'Recording flyover',total,notify:note,
+    paint(out,t){
+      const shot=C.sample(p.keys,t);
+      map??=MidFilm.openMap(p);
+      map.draw(out,shot);MidFilm.caption(out,shot.caption);
+    },
+    dispose:()=>map?.close(),
+    deliver:blob=>download('-flyover.webm',blob,'video/webm')
+  });
 }
 // Project files and export
 function download(suffix,data,type='application/json'){
@@ -519,6 +471,17 @@ function save(){safe(()=>{
   const text=P.stringify(p);P.parse(text);download('.midgard.json',text);
   note('Project download requested. Keep the JSON to resume editing.');
 })}
+// Only completed interactions enter the project. Scrubbing and playing a
+// scene never change the map, move its camera, or create a checkpoint.
+MidDirector.install({
+  start(){stop();return p},
+  commit(story,mission){
+    const next={...p,format:'Midgard-5',story,mission};
+    P.stringify(next);
+    checkpoint();p=next;changed();return p;
+  },
+  save,download
+});
 function dialog(title,description,actions=[]){
   stop();$('heading').textContent=title;$('body').replaceChildren();
   for(const s of description){
@@ -552,6 +515,7 @@ $('validate').onclick=()=>safe(()=>{
   ]);
 });
 $('help').onclick=()=>dialog('Island Studio',[
+  'Story opens the cutscene editor. Try Playtest to recover a relic, surface, place it in the case and sleep at the rig after the delay. Save project keeps your story and checkpoint.',
   'Left drag sculpts the map. Right drag orbits in 3D. Shift-drag pans. The wheel zooms. H recenters. Map mode makes underwater edits easier.',
   'Choose Objects to place a model or mark a site. Click both ends for a road. Select objects to move or edit them. Ctrl-click adds to the selection. Yaw turns counterclockwise from east.',
   'In Shots, set the camera and capture a view. Each shot moves to the next over its duration. Cut holds, then switches. Escape stops playback or cancels a road.',
@@ -598,7 +562,7 @@ try{
 window.addEventListener('pagehide',flush);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
 document.addEventListener('keydown',e=>{
-  if($('modal').open||drag)return;
+  if($('modal').open||$('director').open||drag)return;
   if(e.key==='Escape'){stop();road=null;hover=null;drawOverlay();return}
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){
     e.preventDefault();e.target.blur?.();save();return;

@@ -6,6 +6,7 @@
 <meta name="color-scheme" content="dark">
 <title>Midgard · Island Studio</title>
 <link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="src/director.css">
 </head>
 <body>
 <header>
@@ -13,6 +14,7 @@
   <input id="name" maxlength="80" aria-label="Project name" value="Kestrel Cay">
   <div class="row undo"><button id="undo" aria-label="Undo" title="Undo · Ctrl Z">↶</button><button id="redo" aria-label="Redo" title="Redo · Ctrl Y">↷</button></div>
   <div class="spacer"></div>
+  <button id="storyOpen" aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h16v9H2zM2 8 1 4l16-3 1 4L2 8ZM6 3l3 3m2-4 3 3"/></svg>Story</button>
   <button id="help" title="Controls &amp; about">Help</button>
   <button id="newMap">New</button>
   <button id="open">Open</button><input type="file" id="openFile" accept=".json" hidden>
@@ -108,8 +110,71 @@
   <div class="bottom"><button id="validate" class="wide">Check map</button><small>4 × 4 km · 257 × 257 samples</small></div>
 </aside>
 </main>
-<footer><span id="coords">X — &nbsp; Y — &nbsp; Z —</span><span id="gesture">Right drag to orbit · Shift-drag to pan · Scroll to zoom</span><span>v0.4.0-rc.1</span></footer>
+<footer><span id="coords">X — &nbsp; Y — &nbsp; Z —</span><span id="gesture">Right drag to orbit · Shift-drag to pan · Scroll to zoom</span><span>v0.5.0-rc.1</span></footer>
 <dialog id="modal"><form method="dialog"><button class="close" aria-label="Close">×</button></form><h1 id="heading"></h1><div id="body"></div></dialog>
+<dialog id="director" aria-label="Story director">
+  <div class="d-head">
+    <div class="d-title"><small>STORY</small><input id="storyTitle" aria-label="Story title" maxlength="80"></div>
+    <div class="d-modes"><button id="editMode">Edit</button><button id="testMode">Playtest</button></div>
+    <button id="storyClose" aria-label="Back to map">Back to map</button>
+  </div>
+  <div class="d-work">
+    <div class="d-preview">
+      <div class="d-scene">
+        <select id="storyScene" aria-label="Story scene">
+          <option value="find">01   The find</option><option value="case">02   The case</option><option value="wake">03   The wake-up</option>
+        </select>
+        <small id="storyRun"></small>
+        <button id="storyRecord">Record scene</button><button id="storyFilm">Record all</button>
+      </div>
+      <canvas id="storyCanvas" width="1280" height="720" aria-label="Cutscene preview"></canvas>
+      <div class="d-player">
+        <button id="storyPlay" class="primary">Play</button>
+        <button id="storyAll" title="Play the three scenes from the beginning">Play all</button>
+        <input type="range" id="storyTime" min="0" value="0" step="0.01" aria-label="Story timeline">
+        <output id="storyClock"></output>
+      </div>
+      <div id="storyList" aria-label="Shots"></div>
+      <p id="storyHint"></p>
+    </div>
+    <div id="storyEdit" class="d-inspector">
+      <div class="sceneHead"><h2>Shot <output id="storyIndex"></output></h2>
+        <button id="storyAdd" title="Duplicate this shot">+ Shot</button></div>
+      <div class="d-pair">
+        <label>View<select id="storyVisual"></select></label>
+        <label>Seconds<input type="number" id="storySeconds" min="0.25" max="60" step="0.25"></label>
+      </div>
+      <label>Caption<textarea id="storyCaption" maxlength="160" rows="2" placeholder="Optional subtitle"></textarea></label>
+      <label class="toggle"><input type="checkbox" id="storyUseRadio"> Use the ending’s radio line</label>
+      <div class="row"><button id="storyEarlier" aria-label="Move shot earlier">Earlier</button><button id="storyLater" aria-label="Move shot later">Later</button><button id="storyRemove">Remove</button></div>
+      <hr>
+      <h2>Ending</h2>
+      <div class="d-pair">
+        <label>Reveal<select id="storyBranch"><option value="invasion">Invasion</option><option value="supernatural">Supernatural</option></select></label>
+        <label>Delay (h)<input id="storyDelay" type="number" min="0" max="720" step="1"></label>
+      </div>
+      <label>Radio line<textarea id="storyRadio" maxlength="160" rows="2"></textarea></label>
+      <label>First objective<input type="text" maxlength="120" id="storyObjective"></label>
+      <small>Changing the reveal or delay restarts the playtest.</small>
+    </div>
+    <div id="mission" class="d-inspector" hidden>
+      <h2 id="testBranch"></h2>
+      <ol id="testBeats"><li>The find</li><li>The case</li><li>The wake-up</li></ol>
+      <output id="testHours"></output>
+      <h3 id="testTitle"></h3>
+      <p id="testText"></p>
+      <div id="testActions"></div>
+      <small id="testNote"></small>
+    </div>
+  </div>
+  <div class="d-foot">
+    <button id="storyImport">Import story</button><input type="file" hidden id="storyFile" accept=".json">
+    <button id="storyExport">Export story</button>
+    <span role="status" id="storyStatus"></span>
+    <button class="primary" id="storySave">Save project</button>
+  </div>
+</dialog>
 <script src="src/terrain.js"></script><script src="src/geometry.js"></script><script src="src/timeline.js"></script>
+<script src="src/story.js"></script><script src="src/stage.js"></script><script src="src/film.js"></script><script src="src/director.js"></script>
 <script src="src/project.js"></script><script src="src/view.js"></script><script src="src/app.js"></script>
 </body></html>

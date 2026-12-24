@@ -1,27 +1,36 @@
-# Midgard Island Studio 0.4.0-rc.1 · Christmas preview
+# Midgard v0.5 — Christmas Early Access Story Director Update
 
-Merry Christmas! I built Midgard for people who want to sketch an island, build a little settlement and take a camera through it. This early release starts you on Kestrel Cay. Try the flyover, reshape the coast, then show me what you make.
+Merry Christmas! A diver recovers a brass ring from a wreck. Back at the rig, the last piece fits into the display case. Watch the cabin window when the diver wakes up.
 
-**Start here** — Download `Midgard-Island-Studio-0.4.0-rc.1.html` and open it in a desktop browser with WebGL 2. Everything runs locally. If you download the source ZIP, extract the whole folder before opening `index.html`.
+**[Download the standalone editor](https://github.com/TranquilONE17/Midgard/releases/download/v0.5.0-rc.1/Midgard-Island-Studio-0.5.0-rc.1.html)** · [Watch both cutscenes](https://github.com/TranquilONE17/Midgard/releases/tag/v0.5.0-rc.1) · [Download the source ZIP](https://github.com/TranquilONE17/Midgard/releases/download/v0.5.0-rc.1/Midgard-0.5.0-rc.1-source.zip)
 
-## In this build
+## Try The Abyssal Signal
 
-- Sculpt or flatten terrain in a top-down map or interactive 3D view. Start from Kestrel Cay, another procedurally generated island or a flat map.
-- Add site markers, buildings, individual trees, groves, roads and your own OBJ geometry. Inspect transforms, snap placements and move groups.
-- Capture camera positions, edit timed transitions and captions, then save a silent WebM flyover.
-- Save a project, check placement issues, and export OBJ geometry, a placement list, a camera sequence or a PNG view.
+1. Open the downloaded HTML file in desktop Chrome with WebGL 2 enabled. The editor runs locally.
+2. Open **Story** and choose **Play all**. The three illustrated scenes run for 37 seconds.
+3. Choose **03 The wake-up**, scrub to 12 seconds and change **Reveal** to compare the endings.
+4. Choose **Playtest** to take the relic, surface and place it in the case. Advance the clock by 48 game hours, then choose **Sleep at the rig**. The scene waits for that last action.
 
-## Tested on Windows
+| Ending | Cutscene download | First objective |
+| --- | --- | --- |
+| Invasion | [Invasion WebM](https://github.com/TranquilONE17/Midgard/releases/download/v0.5.0-rc.1/Abyssal-Signal-Invasion.webm) | Reach the breaker panel. |
+| Supernatural | [Supernatural WebM](https://github.com/TranquilONE17/Midgard/releases/download/v0.5.0-rc.1/Abyssal-Signal-Supernatural.webm) | Check the corridor camera. |
 
-- Node.js 24.20.0 passed 43 checks covering terrain, projection, picking, project validation, geometry, OBJ parsing and timeline behavior. The 66,049 default terrain samples match the original Kestrel Cay 0.2 mesh at export precision.
-- Desktop Chrome 159 in headless mode exercised the editor and standalone build. Checks included editing, moving the camera, placing objects, importing geometry, downloading files, undo and redo, recovery after reload, rejecting a malformed project and reopening a saved project.
-- The built-in recorder produced a silent 1280 × 720 WebM. Chrome decoded the changing frames over approximately 12 seconds.
-- Blender 5.2.2 LTS imported an OBJ exported by the browser with the terrain, road, building and tree. The import preserved four meshes, 66,829 vertices and 132,612 triangles. A separate test checked an imported custom mesh in a saved and reopened scene.
+Both videos are silent 1280 × 720 recordings with captions. They show the same discovery and two different endings.
 
-## Before you try it
+## Direct your own cut
 
-This is a release candidate. Keep project JSON backups. Older Midgard-1 and Midgard-2 files are supported. The 0.3 format is unverified, so keep your original editor and files. Some large projects can exceed the browser’s local storage quota. The manual save is the portable copy.
+- Choose a shot, change its view and duration, move it earlier or later, and write a caption. Set a different radio line and objective for each ending.
+- Select **Map flyover** to play your island’s camera path inside a shot.
+- Use **Record scene** or **Record all** to save a silent WebM. Keep the window visible. Recordings have a two-minute limit.
+- **Export story** saves the script as JSON. **Save project** also keeps the map, camera path and last completed playtest checkpoint.
 
-WebGL 2 is required. Recording speed depends on browser support and hardware. Other browsers, mobile devices and game integration remain unverified. This build is an independent editor with neutral exports. It does not install a game mod, edit game archives or run story missions.
+## Compatibility and testing
 
-Please include the browser version and reproduction steps in bug reports. If you share a map, use assets you have the right to share.
+Save a separate copy before editing an older map. Projects with stories use Midgard-5, which the [v0.4 preview](https://github.com/TranquilONE17/Midgard/releases/tag/v0.4.0-rc.1) cannot open. This build also reads Midgard-1, Midgard-2 and Midgard-4. Version 0.3 projects remain unsupported.
+
+This is an independent editor. Playtest simulates mission events in Midgard. Native game integration, voice tracks and custom character animation are outside this preview.
+
+The Windows checks covered 57 automated tests, desktop Chrome editing and playback, both endings, interrupted scenes, project recovery, exports and video decoding. See the [story guide](docs/STORY.md) for details.
+
+If something goes wrong, please [open an issue](https://github.com/TranquilONE17/Midgard/issues) with your browser version, what you tried and what happened.

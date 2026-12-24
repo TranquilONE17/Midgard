@@ -24,7 +24,9 @@
   }
   // Assets and mesh data are immutable while editing. Snapshots share them.
   function snapshot(p) {
-    return {...p,heights:p.heights.slice(),objects:p.objects.map(copy),assets:p.assets.slice(),keys:p.keys.map(copy)};
+    const out={...p,heights:p.heights.slice(),objects:p.objects.map(copy),assets:p.assets.slice(),keys:p.keys.map(copy)};
+    if(p.story){out.story=MidStory.validate(p.story);out.mission=copy(p.mission)}
+    return out;
   }
   function check(ok,msg){if(!ok)throw Error(msg)}
   function num(n,min,max,label) {
@@ -82,10 +84,10 @@
   function parse(text){
     checkSize(text);
     const p=JSON.parse(text);
-    check(p&&['Midgard-1','Midgard-2','Midgard-4'].includes(p.format),'Expected a Midgard 1, 2 or 4 project');
+    check(p&&['Midgard-1','Midgard-2','Midgard-4','Midgard-5'].includes(p.format),'Expected a Midgard 1, 2, 4 or 5 project');
     check(p.spacing===spacing&&Array.isArray(p.heights)&&p.heights.length===66049,'Expected a 257 × 257 map');
     p.heights.forEach(h=>num(h,-150,750,'terrain elevation'));
-    if(p.format!=='Midgard-4'){
+    if(p.format==='Midgard-1'||p.format==='Midgard-2'){
       check(p.objects===undefined,'Unrecognized legacy objects');
       const sites=p.sites??[];
       check(Array.isArray(sites)&&sites.length<=5000,'Invalid marker list');
@@ -103,7 +105,15 @@
     check(Array.isArray(p.keys)&&p.keys.length<=120,'Invalid shot count');
     const keys=C.validate(p.keys);unique(keys);
     for(const k of keys){str(k.label,60);str(k.caption,160)}
-    return {format:'Midgard-4',name:str(p.name),spacing,heights:new Float32Array(p.heights),objects,assets,keys};
+    const out={format:'Midgard-4',name:str(p.name),spacing,heights:new Float32Array(p.heights),objects,assets,keys};
+    if(p.format==='Midgard-5'){
+      out.format=p.format;
+      out.story=MidStory.validate(p.story);
+      const state=MidStory.validateState(p.mission,out.story);
+      // Loading a file must never start a cutscene or count it as watched.
+      out.mission=Object.hasOwn(out.story.scenes,state.phase)?MidStory.next(state,out.story,'cancel'):state;
+    }
+    return out;
   }
   function stringify(p) {
     const text=JSON.stringify({...p,heights:Array.from(p.heights)});

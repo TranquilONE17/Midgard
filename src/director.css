@@ -1,0 +1,93 @@
+/* The director uses its own viewport. Map controls remain inert behind it. */
+#storyOpen {display:flex;align-items:center;gap:7px;color:var(--mint);border-color:#39685f}
+#director {
+  --pad:clamp(12px,1.4vw,24px);
+  background:#101c22;border:1px solid #3b535c;padding:0;
+  width:min(1500px,96vw,calc((96dvh - 380px)*16/9 + 340px));
+  min-width:min(950px,96vw);max-width:96vw;max-height:96dvh;
+  scrollbar-color:#425960 transparent;scrollbar-width:thin;
+}
+#director::backdrop {background:#030d16cb;backdrop-filter:blur(5px)}
+#director :is(button,select,input,textarea):focus-visible {outline:2px solid var(--gold);outline-offset:1px}
+.d-head,.d-foot,.d-title,.d-modes,.d-scene,.d-player {display:flex;align-items:center;gap:10px}
+.d-head,.d-foot {padding:12px var(--pad);background:#14232a}
+.d-head {border-bottom:1px solid var(--edge)}
+.d-title {flex:1;min-width:0;gap:12px}
+.d-title small {letter-spacing:2px;color:var(--mint);margin:0}
+#director #storyTitle {font:500 21px Georgia,serif;background:transparent;border-color:transparent;padding:3px 6px}
+#director #storyTitle:is(:hover,:focus) {border-color:#425960}
+.d-modes {gap:0;background:#0c181e;border-radius:7px;padding:3px}
+.d-modes button {background:transparent;color:#a1b7b9;border-color:transparent;padding:6px 16px}
+.d-modes button.active {color:#b3f1df;background:#22433f;border-color:#39685f}
+.d-work {display:grid;grid-template-columns:minmax(0,1fr) 308px}
+.d-preview {min-width:0;padding:var(--pad);background:#0a151b;align-self:stretch}
+.d-scene {margin-bottom:13px}
+#director #storyScene {width:175px;color:var(--gold);font-size:14px;font-weight:600;border-color:transparent;background:#18262b}
+#storyRun {margin:0 auto 0 0}
+#storyCanvas {position:static;display:block;width:100%;height:auto;aspect-ratio:16/9;background:#060e13;outline:1px solid #293b43;border-radius:5px}
+.d-player {margin:16px 0;gap:14px}
+.d-player input {flex:1;min-width:0;margin:0}
+#storyPlay {width:82px}
+#storyClock {white-space:nowrap}
+#storyList {display:flex;gap:5px;overflow-x:auto;scrollbar-color:#425960 transparent;scrollbar-width:thin;padding:2px 2px 6px}
+#storyList button {text-align:left;flex:1 0 105px;border-radius:4px;border-top:3px solid #52646a;padding:7px 10px}
+#storyList button.active {border-top-color:var(--mint)}
+#storyList small {margin-top:4px}
+#storyHint {color:var(--faint);margin:7px 0 0;font-size:12px}
+.d-inspector {padding:var(--pad);border-left:1px solid var(--edge);min-width:0}
+.d-inspector .sceneHead {margin-bottom:10px}
+.d-inspector .sceneHead h2 {margin:0}
+.d-inspector .sceneHead button {padding:5px 12px;color:var(--mint)}
+.d-inspector label:not(.toggle) {display:block;font-size:12px;color:#a6bbbe;margin:11px 0}
+.d-inspector .toggle {margin:0 0 13px;gap:7px}
+.d-inspector :is(select,textarea,input:not([type=checkbox])) {display:block;margin-top:5px;color:#e1eeeb}
+.d-inspector textarea {border:1px solid #35464e;border-radius:5px;background:#0d191e;width:100%;resize:vertical;font:13px/1.45 'Segoe UI',sans-serif;padding:7px 8px}
+.d-inspector textarea:disabled {color:var(--mint)}
+.d-inspector .row button {padding:6px}
+.d-inspector small {line-height:1.45}
+.d-inspector hr {margin:17px 0}
+.d-inspector h2 {margin:0 0 12px;color:var(--mint)}
+.d-pair {display:grid;grid-template-columns:minmax(0,1fr) 78px;gap:10px}
+.d-inspector .d-pair label {margin:0}
+#mission h3 {font:24px/1.18 Georgia,serif;margin:18px 0 0;color:#f6ecd8}
+#testBeats {padding:0;list-style:none;margin:20px 0;counter-reset:scene}
+#testBeats li {padding:10px 8px;color:#8ca3a6;border-bottom:1px solid var(--edge);counter-increment:scene}
+#testBeats li:before {content:'0' counter(scene);font:13px Consolas,monospace;margin-right:12px}
+#testBeats li.active {color:var(--gold);background:#f1c2770d}
+#testBeats li.done {color:var(--mint)}
+#testBeats li.done:after {content:'✓';float:right}
+#testActions button {white-space:normal}
+#testNote {margin-top:14px}
+.d-foot {border-top:1px solid var(--edge)}
+#storyStatus {margin:0 auto 0 2px;color:#b2c8c8;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+#storyStatus.error {color:#ffd197}
+@media(max-height:820px) and (min-width:901px) {
+  #director {--pad:13px;width:min(96vw,calc((96dvh - 335px)*16/9 + 332px))}
+  .d-head,.d-foot {padding-block:8px}
+  .d-inspector label:not(.toggle) {margin-block:6px}
+  .d-inspector .d-pair label {margin:0}
+  .d-inspector hr {margin:12px 0}
+  .d-inspector textarea {padding-block:4px}
+  .d-inspector label.toggle {margin-bottom:9px}
+  #testBeats {margin:10px 0}
+  #testBeats li {padding-block:7px}
+  #testActions button {margin-block:3px;padding-block:8px}
+  .d-player {margin:10px 0}
+}
+@media(max-width:900px) {
+  .d-work {grid-template-columns:minmax(0,1fr)}
+  .d-inspector {border-top:1px solid var(--edge);border-left:0}
+  .d-head,.d-scene,.d-foot {flex-wrap:wrap;gap:6px}
+  .d-title {flex-basis:100%}
+  .d-modes {margin-right:auto}
+  #storyStatus {order:4;flex-basis:100%}
+  #storySave {margin-left:auto}
+}
+@media(max-width:560px) {
+  #director button {padding:7px 8px;font-size:12px}
+  #director #storyScene {width:60%}
+  .d-player {gap:7px}
+  #storyPlay {width:65px}
+  #storyClock {font-size:11px}
+  .d-title small {font-size:10px}
+}
